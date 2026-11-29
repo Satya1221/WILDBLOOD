@@ -1,0 +1,9 @@
+config_version=5
+
+[application]
+config/name="PROJECT WILDBLOOD"
+run/main_scene="res://scenes/main.tscn"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
