@@ -1,0 +1,6 @@
+stages: [validate]
+godot_check:
+  stage: validate
+  image: barichello/godot-ci:4.3
+  script:
+    - godot --headless --path . --editor --quit
