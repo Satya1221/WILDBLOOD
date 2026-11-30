@@ -9,6 +9,7 @@ Wildlife exploration, survival and field research prototype built with Godot 4.
 - Day/night progression and weather-driven fog, ambient light and sunlight changes.
 - Biome-aware gatherable resource nodes with ray-based interaction.
 - Player field pack with stack limits, live HUD counts and Android touch interaction button.
+- Transaction-safe field crafting for stone knives, herbal wraps and campfire kits.
 - Session persistence for player position, survival values, inventory, world time and weather.
 
 The game remains a prototype. Import it with Godot 4 and complete the runtime checklist in docs/TESTING_CHECKLIST.md before treating a build as release-ready.
