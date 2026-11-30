@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="PROJECT WILDBLOOD"
+config/name="PROJECT WILDBOOD"
 run/main_scene="res://scenes/main.tscn"
 
 [rendering]
