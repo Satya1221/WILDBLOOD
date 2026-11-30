@@ -1,16 +1,16 @@
-# PROJECT WILDBLOOD
-Godot 4 mobile-first open-world survival and field-research game prototype.
+# WILDBOOD
 
-## Milestone M1: graphics foundation + research framework
-This repository contains a standalone scaffold intended for integration with the original M0 project. It is not a replacement for the original chunk streamer, lake, player, or HUD. Preserve those systems and merge these modules into them.
+Wildlife exploration, survival and field research prototype built with Godot 4.
 
-- Godot 4 Mobile renderer starter project
-- terrain, water, foliage shaders (prototype effects)
-- scan system with range and progress
-- research record manager
-- GitHub Actions and GitLab CI sanity workflows
-- Android graphics tuning guide
+## Current playable systems
 
-Open this repository folder in Godot 4 and run scenes/main.tscn.
+- Procedural terrain chunks, biome variation and instanced vegetation.
+- Player movement, survival vitals, field map, waypoints and wildlife research foundations.
+- Day/night progression and weather-driven fog, ambient light and sunlight changes.
+- Biome-aware gatherable resource nodes with ray-based interaction.
+- Player field pack with stack limits, live HUD counts and Android touch interaction button.
+- Session persistence for player position, survival values, inventory, world time and weather.
 
-See docs/INTEGRATION.md for integration guidance and limitations.
+The game remains a prototype. Import it with Godot 4 and complete the runtime checklist in docs/TESTING_CHECKLIST.md before treating a build as release-ready.
+
+See docs/ROADMAP.md for upcoming milestones and docs/M2.1_INVENTORY_INTERACTIONS.md for the new gathering and persistence loop.
