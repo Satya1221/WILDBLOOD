@@ -135,7 +135,7 @@ func _build() -> void:
 	inventory_title.text = "FIELD PACK  •  I TOGGLE"
 	inventory_stack.add_child(inventory_title)
 	inventory_label = Label.new()
-	inventory_label.text = "WOOD  0    STONE  0\\nFIBER  0    BERRIES  0\\nKNIFE  0  WRAP  0  CAMP  0"
+	inventory_label.text = "WOOD  0    STONE  0\nFIBER  0    BERRIES  0\nKNIFE  0  WRAP  0  CAMP  0"
 	inventory_stack.add_child(inventory_label)
 
 	crafting_panel = PanelContainer.new()
@@ -251,7 +251,7 @@ func _refresh_inventory() -> void:
 		inventory_label.text = "Inventory not available"
 		_refresh_crafting_buttons()
 		return
-	inventory_label.text = "WOOD  %d    STONE  %d\\nFIBER  %d    BERRIES  %d\\nKNIFE  %d  WRAP  %d  CAMP  %d" % [
+	inventory_label.text = "WOOD  %d    STONE  %d\nFIBER  %d    BERRIES  %d\nKNIFE  %d  WRAP  %d  CAMP  %d" % [
 		inventory.count_item("wood"),
 		inventory.count_item("stone"),
 		inventory.count_item("fiber"),
