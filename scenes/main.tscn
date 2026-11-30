@@ -1,15 +1,44 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/player_survival.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/wildblood_hud.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/world_map_data.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/procedural_terrain.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/wildblood_inventory.gd" id="7"]
 
 [node name="Wildblood" type="Node3D"]
 script = ExtResource("1")
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("6")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation = Vector3(-0.8, -0.4, 0)
 shadow_enabled = true
 
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 14, 30)
-rotation = Vector3(-0.35, 0, 0)
-current = true
+[node name="PlayerSurvival" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 25, 0)
+script = ExtResource("5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+shape = CapsuleShape3D.new()
+
+[node name="Inventory" type="Node" parent="Player"]
+script = ExtResource("7")
+
+[node name="WorldMapData" type="Node" parent="."]
+script = ExtResource("4")
+tracker_path = NodePath("../Player")
+
+[node name="WildbloodHUD" type="CanvasLayer" parent="."]
+script = ExtResource("3")
+survival_path = NodePath("../PlayerSurvival")
+camera_path = NodePath("../Player/Camera3D")
+map_data_path = NodePath("../WorldMapData")
+player_path = NodePath("../Player")
