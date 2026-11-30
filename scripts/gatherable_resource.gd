@@ -14,6 +14,10 @@ var collision_shape: CollisionShape3D
 func _ready() -> void:
 	_build_resource_visual()
 
+func get_reward_amount(player: Node) -> int:
+	var has_knife := player != null and player.has_method("has_item") and player.has_item("stone_knife")
+	return amount + (1 if resource_id == "fiber" and has_knife else 0)
+
 func interact(player: Node) -> bool:
 	if depleted or player == null:
 		return false
@@ -23,7 +27,8 @@ func interact(player: Node) -> bool:
 	if player_body.global_position.distance_to(global_position) > interaction_distance:
 		return false
 	var inventory := player.get_node_or_null("Inventory") as WildbloodInventory
-	if inventory == null or not inventory.add_item(resource_id, amount):
+	var reward_amount := get_reward_amount(player)
+	if inventory == null or not inventory.add_item(resource_id, reward_amount):
 		return false
 	depleted = true
 	_set_active(false)
