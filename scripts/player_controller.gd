@@ -16,6 +16,7 @@ var camera: Camera3D
 var pitch: float = 0.0
 var survival: PlayerSurvival
 var inventory: WildbloodInventory
+var crafting: WildbloodCrafting
 var interaction_target: GatherableResource
 var interaction_scan_timer: float = 0.0
 
@@ -36,6 +37,7 @@ func _ready() -> void:
 
 	survival = get_node_or_null("../PlayerSurvival") as PlayerSurvival
 	inventory = get_node_or_null("Inventory") as WildbloodInventory
+	crafting = get_node_or_null("Crafting") as WildbloodCrafting
 	if OS.has_feature("pc"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
