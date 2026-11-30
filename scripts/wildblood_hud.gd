@@ -14,6 +14,10 @@ var bars: Dictionary = {}
 var map_panel: Control
 var inventory_panel: PanelContainer
 var inventory_label: Label
+var crafting_panel: PanelContainer
+var craft_buttons: Dictionary = {}
+var crafting: WildbloodCrafting
+var touch_craft_button: Button
 var interaction_label: Label
 var interaction_message_label: Label
 var touch_gather_button: Button
@@ -37,6 +41,10 @@ func _ready() -> void:
 		player.interaction_message_changed.connect(_on_interaction_message_changed)
 		if player.inventory:
 			player.inventory.inventory_changed.connect(_refresh_inventory)
+		if player.crafting:
+			crafting = player.crafting
+			crafting.crafting_completed.connect(_on_crafting_completed)
+			crafting.crafting_rejected.connect(_on_crafting_rejected)
 	_refresh_inventory()
 
 func _process(_delta: float) -> void:
@@ -61,6 +69,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_I:
 			inventory_visible = not inventory_visible
 			inventory_panel.visible = inventory_visible
+		elif event.keycode == KEY_C and crafting_panel:
+			crafting_panel.visible = not crafting_panel.visible
 		elif event.keycode == KEY_P and map_data and camera:
 			map_data.set_waypoint(Vector2(camera.global_position.x, camera.global_position.z) - Vector2(camera.global_basis.z.x, camera.global_basis.z.z) * 100.0)
 		elif event.keycode == KEY_X and map_data:
@@ -117,7 +127,7 @@ func _build() -> void:
 
 	inventory_panel = PanelContainer.new()
 	inventory_panel.position = Vector2(24, 220)
-	inventory_panel.size = Vector2(320, 104)
+	inventory_panel.size = Vector2(320, 132)
 	root.add_child(inventory_panel)
 	var inventory_stack := VBoxContainer.new()
 	inventory_panel.add_child(inventory_stack)
@@ -125,8 +135,29 @@ func _build() -> void:
 	inventory_title.text = "FIELD PACK  •  I TOGGLE"
 	inventory_stack.add_child(inventory_title)
 	inventory_label = Label.new()
-	inventory_label.text = "WOOD  0    STONE  0\nFIBER  0    BERRIES  0"
+	inventory_label.text = "WOOD  0    STONE  0\\nFIBER  0    BERRIES  0\\nKNIFE  0  WRAP  0  CAMP  0"
 	inventory_stack.add_child(inventory_label)
+
+	crafting_panel = PanelContainer.new()
+	crafting_panel.position = Vector2(24, 364)
+	crafting_panel.size = Vector2(320, 180)
+	crafting_panel.visible = false
+	root.add_child(crafting_panel)
+	var crafting_stack := VBoxContainer.new()
+	crafting_panel.add_child(crafting_stack)
+	var crafting_title := Label.new()
+	crafting_title.text = "FIELD CRAFTING  •  C TOGGLE"
+	crafting_stack.add_child(crafting_title)
+	for recipe_data in [
+		["stone_knife", "STONE KNIFE  •  2 STONE + 1 FIBER"],
+		["herbal_wrap", "HERBAL WRAP  •  2 FIBER + 2 BERRIES"],
+		["campfire_kit", "CAMPFIRE KIT  •  4 WOOD + 2 STONE"]
+	]:
+		var recipe_button := Button.new()
+		recipe_button.text = str(recipe_data[1])
+		recipe_button.pressed.connect(_on_craft_pressed.bind(str(recipe_data[0])))
+		crafting_stack.add_child(recipe_button)
+		craft_buttons[recipe_data[0]] = recipe_button
 
 	map_panel = WorldMapPanel.new()
 	map_panel.custom_minimum_size = Vector2(230, 230)
@@ -175,7 +206,7 @@ func _build() -> void:
 	root.add_child(interaction_message_label)
 
 	var hint := Label.new()
-	hint.text = "M MAP  •  I PACK  •  P WAYPOINT  •  X CLEAR  •  F5 SAVE"
+	hint.text = "M MAP  •  I PACK  •  C CRAFT  •  P WAYPOINT  •  X CLEAR  •  F5 SAVE"
 	hint.anchor_left = 0.02
 	hint.anchor_top = 0.95
 	hint.anchor_right = 0.7
@@ -197,6 +228,19 @@ func _build() -> void:
 		touch_gather_button.pressed.connect(_on_touch_gather_pressed)
 		root.add_child(touch_gather_button)
 
+		touch_craft_button = Button.new()
+		touch_craft_button.text = "CRAFT"
+		touch_craft_button.anchor_left = 1.0
+		touch_craft_button.anchor_top = 1.0
+		touch_craft_button.anchor_right = 1.0
+		touch_craft_button.anchor_bottom = 1.0
+		touch_craft_button.offset_left = -184.0
+		touch_craft_button.offset_top = -214.0
+		touch_craft_button.offset_right = -24.0
+		touch_craft_button.offset_bottom = -148.0
+		touch_craft_button.pressed.connect(_on_touch_craft_pressed)
+		root.add_child(touch_craft_button)
+
 func _refresh_inventory() -> void:
 	if inventory_label == null:
 		return
@@ -205,13 +249,40 @@ func _refresh_inventory() -> void:
 		inventory = player.inventory
 	if inventory == null:
 		inventory_label.text = "Inventory not available"
+		_refresh_crafting_buttons()
 		return
-	inventory_label.text = "WOOD  %d    STONE  %d\nFIBER  %d    BERRIES  %d" % [
+	inventory_label.text = "WOOD  %d    STONE  %d\\nFIBER  %d    BERRIES  %d\\nKNIFE  %d  WRAP  %d  CAMP  %d" % [
 		inventory.count_item("wood"),
 		inventory.count_item("stone"),
 		inventory.count_item("fiber"),
-		inventory.count_item("berries")
+		inventory.count_item("berries"),
+		inventory.count_item("stone_knife"),
+		inventory.count_item("herbal_wrap"),
+		inventory.count_item("campfire_kit")
 	]
+	_refresh_crafting_buttons()
+
+func _refresh_crafting_buttons() -> void:
+	for recipe_id in craft_buttons.keys():
+		var button := craft_buttons[recipe_id] as Button
+		button.disabled = crafting == null or not crafting.can_craft(str(recipe_id))
+
+func _on_craft_pressed(recipe_id: String) -> void:
+	if crafting:
+		crafting.craft(recipe_id)
+	else:
+		_on_interaction_message_changed("Crafting unavailable")
+
+func _on_touch_craft_pressed() -> void:
+	if crafting_panel:
+		crafting_panel.visible = not crafting_panel.visible
+
+func _on_crafting_completed(_recipe_id: String, output_name: String, amount: int) -> void:
+	_on_interaction_message_changed("Crafted %s × %d" % [output_name, amount])
+	_refresh_inventory()
+
+func _on_crafting_rejected(message: String) -> void:
+	_on_interaction_message_changed(message)
 
 func _on_interaction_hint_changed(text: String) -> void:
 	interaction_label.text = text
