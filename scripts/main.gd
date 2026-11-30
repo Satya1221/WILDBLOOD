@@ -36,6 +36,8 @@ func _ready() -> void:
 	_ensure_action("jump", KEY_SPACE)
 	_ensure_action("sprint", KEY_SHIFT)
 	_ensure_action("interact", KEY_E)
+	_ensure_action("use_wrap", KEY_Q)
+	_ensure_action("place_campfire", KEY_F)
 	_restore_game()
 	_on_time_changed(world_clock.hour, world_clock.is_day())
 
@@ -50,7 +52,7 @@ func _notification(what: int) -> void:
 		save_game()
 
 func save_game() -> bool:
-	var payload: Dictionary = {"version": 1}
+	var payload: Dictionary = {"version": 2}
 	var player := get_node_or_null("Player") as WildbloodPlayer
 	if player:
 		payload["player_position"] = [player.global_position.x, player.global_position.y, player.global_position.z]
@@ -67,6 +69,11 @@ func save_game() -> bool:
 		payload["world_hour"] = world_clock.hour
 	if weather_manager:
 		payload["weather"] = int(weather_manager.current_weather)
+	var campfire_positions: Array = []
+	for campfire in get_tree().get_nodes_in_group("wildblood_campfires"):
+		if is_instance_valid(campfire):
+			campfire_positions.append([campfire.global_position.x, campfire.global_position.y, campfire.global_position.z])
+	payload["campfires"] = campfire_positions
 	var saved := WildbloodSaveManager.save_data(payload)
 	var map_data := get_node_or_null("WorldMapData") as WorldMapData
 	if map_data:
@@ -95,6 +102,14 @@ func _restore_game() -> void:
 
 	if world_clock:
 		world_clock.hour = fposmod(float(payload.get("world_hour", world_clock.start_hour)), 24.0)
+	var saved_campfires: Variant = payload.get("campfires", [])
+	if saved_campfires is Array:
+		for position_data in saved_campfires:
+			if position_data is Array and position_data.size() == 3:
+				var campfire := WildbloodCampfire.new()
+				add_child(campfire)
+				campfire.global_position = Vector3(float(position_data[0]), float(position_data[1]), float(position_data[2]))
+
 	if weather_manager:
 		match clampi(int(payload.get("weather", 0)), 0, 4):
 			1:
