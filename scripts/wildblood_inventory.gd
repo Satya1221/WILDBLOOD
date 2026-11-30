@@ -44,6 +44,30 @@ func clear() -> void:
 	items.clear()
 	inventory_changed.emit()
 
+func apply_recipe(costs: Dictionary, output_id: String, output_amount: int = 1) -> bool:
+	if output_id.strip_edges().is_empty() or output_amount <= 0 or output_amount > max_stack_size:
+		return false
+	var next_items: Dictionary = items.duplicate(true)
+	for key in costs.keys():
+		var item_id := str(key)
+		var cost := int(costs[key])
+		if cost <= 0 or int(next_items.get(item_id, 0)) < cost:
+			return false
+		var remaining := int(next_items[item_id]) - cost
+		if remaining == 0:
+			next_items.erase(item_id)
+		else:
+			next_items[item_id] = remaining
+	if next_items.has(output_id):
+		if int(next_items[output_id]) + output_amount > max_stack_size:
+			return false
+	elif next_items.size() >= slot_limit:
+		return false
+	next_items[output_id] = int(next_items.get(output_id, 0)) + output_amount
+	items = next_items
+	inventory_changed.emit()
+	return true
+
 func serialize() -> Dictionary:
 	return {"items": items.duplicate(true)}
 
