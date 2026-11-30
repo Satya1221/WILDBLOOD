@@ -25,3 +25,12 @@
 - [ ] Parse scripts in Godot 4.
 - [ ] Verify wildlife AI, scan/research, map and quality profiles in runtime.
 - [ ] Test low, balanced and high graphics profiles on target hardware.
+
+## M2.3 crafted item utility
+- [ ] Craft a Stone Knife and confirm fiber pickups grant one additional fiber.
+- [ ] Take damage, use a Herbal Wrap with Q (or the mobile USE WRAP button), and confirm it restores up to 35 health while consuming one wrap.
+- [ ] Confirm a wrap is not consumed when health is already full.
+- [ ] Craft a Campfire Kit and place it on level terrain with F (or the mobile PLACE FIRE button).
+- [ ] Confirm the campfire has a visible low-cost flame and warm local light.
+- [ ] Aim at the campfire and press E; confirm stamina, health and hydration recover once per rest cooldown.
+- [ ] Save and relaunch; confirm placed campfires are restored at their saved positions.
