@@ -18,6 +18,8 @@ var crafting_panel: PanelContainer
 var craft_buttons: Dictionary = {}
 var crafting: WildbloodCrafting
 var touch_craft_button: Button
+var touch_wrap_button: Button
+var touch_campfire_button: Button
 var interaction_label: Label
 var interaction_message_label: Label
 var touch_gather_button: Button
@@ -206,7 +208,7 @@ func _build() -> void:
 	root.add_child(interaction_message_label)
 
 	var hint := Label.new()
-	hint.text = "M MAP  •  I PACK  •  C CRAFT  •  P WAYPOINT  •  X CLEAR  •  F5 SAVE"
+	hint.text = "M MAP  •  I PACK  •  C CRAFT  •  Q WRAP  •  F FIRE  •  P WAYPOINT"
 	hint.anchor_left = 0.02
 	hint.anchor_top = 0.95
 	hint.anchor_right = 0.7
@@ -241,6 +243,32 @@ func _build() -> void:
 		touch_craft_button.pressed.connect(_on_touch_craft_pressed)
 		root.add_child(touch_craft_button)
 
+		touch_wrap_button = Button.new()
+		touch_wrap_button.text = "USE WRAP"
+		touch_wrap_button.anchor_left = 1.0
+		touch_wrap_button.anchor_top = 1.0
+		touch_wrap_button.anchor_right = 1.0
+		touch_wrap_button.anchor_bottom = 1.0
+		touch_wrap_button.offset_left = -184.0
+		touch_wrap_button.offset_top = -286.0
+		touch_wrap_button.offset_right = -24.0
+		touch_wrap_button.offset_bottom = -220.0
+		touch_wrap_button.pressed.connect(_on_touch_wrap_pressed)
+		root.add_child(touch_wrap_button)
+
+		touch_campfire_button = Button.new()
+		touch_campfire_button.text = "PLACE FIRE"
+		touch_campfire_button.anchor_left = 1.0
+		touch_campfire_button.anchor_top = 1.0
+		touch_campfire_button.anchor_right = 1.0
+		touch_campfire_button.anchor_bottom = 1.0
+		touch_campfire_button.offset_left = -184.0
+		touch_campfire_button.offset_top = -358.0
+		touch_campfire_button.offset_right = -24.0
+		touch_campfire_button.offset_bottom = -292.0
+		touch_campfire_button.pressed.connect(_on_touch_campfire_pressed)
+		root.add_child(touch_campfire_button)
+
 func _refresh_inventory() -> void:
 	if inventory_label == null:
 		return
@@ -261,6 +289,10 @@ func _refresh_inventory() -> void:
 		inventory.count_item("campfire_kit")
 	]
 	_refresh_crafting_buttons()
+	if touch_wrap_button:
+		touch_wrap_button.disabled = inventory.count_item("herbal_wrap") < 1
+	if touch_campfire_button:
+		touch_campfire_button.disabled = inventory.count_item("campfire_kit") < 1
 
 func _refresh_crafting_buttons() -> void:
 	for recipe_id in craft_buttons.keys():
@@ -283,6 +315,14 @@ func _on_crafting_completed(_recipe_id: String, output_name: String, amount: int
 
 func _on_crafting_rejected(message: String) -> void:
 	_on_interaction_message_changed(message)
+
+func _on_touch_wrap_pressed() -> void:
+	if player:
+		player.try_use_herbal_wrap()
+
+func _on_touch_campfire_pressed() -> void:
+	if player:
+		player.try_place_campfire()
 
 func _on_interaction_hint_changed(text: String) -> void:
 	interaction_label.text = text
